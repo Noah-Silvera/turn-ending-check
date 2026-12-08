@@ -1,0 +1,9 @@
+{
+  "name": "turn-ending-check",
+  "version": "0.1.0",
+  "description": "Stop hook that checks how an AI session ends its turn: a question must be an explicit ask, a pending approval nonce must not be buried, finished work must say so.",
+  "author": {
+    "name": "Noah Silvera"
+  },
+  "license": "MIT"
+}

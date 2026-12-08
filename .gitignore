@@ -1,0 +1,3 @@
+# launcher-owned merge marker (written into every launcher workspace)
+.jj-last-merge.json*
+node_modules/
