@@ -476,7 +476,7 @@ def write_stop_judge_pending(env, payload, text, transcript, idle_classifier=Non
     if not os.environ.get("TURN_CHECK_STOP_JUDGE"):
         return
     try:
-        name = (env.get("CLAUDE_SESSION_NAME") or "").strip()
+        name = (env.get("CLAUDE_SESSION_NAME") or payload.get("session_id") or "").strip()
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", name) or name.startswith("slice-"):
             return
         pending = os.environ.get("STOP_JUDGE_PENDING_DIR") or os.path.join(
@@ -675,6 +675,11 @@ def _is_tool_result_row(row):
             and all(isinstance(b, dict) and b.get("type") == "tool_result" for b in content))
 
 
+def _is_prompt_row(row):
+    """A user row that starts a turn: not tool_results, not a compaction summary."""
+    return row.get("type") == "user" and not row.get("isCompactSummary") and not _is_tool_result_row(row)
+
+
 def _result_text(block):
     content = block.get("content")
     if isinstance(content, list):
@@ -697,7 +702,7 @@ def booked_followup(transcript_path):
         return None
     turn = []
     for row in reversed(rows):
-        if row.get("type") == "user" and not _is_tool_result_row(row):
+        if _is_prompt_row(row):
             break
         turn.append(row)
     turn.reverse()
@@ -748,7 +753,7 @@ def parked_drive(transcript_path):
         return False
     turn = []
     for row in reversed(rows):
-        if row.get("type") == "user" and not _is_tool_result_row(row):
+        if _is_prompt_row(row):
             break
         turn.append(row)
     turn.reverse()
@@ -793,7 +798,7 @@ def judge_directive_turn(transcript_path):
     except OSError:
         return None
     for row in reversed(rows):
-        if row.get("type") == "user" and not _is_tool_result_row(row):
+        if _is_prompt_row(row):
             m = JUDGE_DIRECTIVE_RE.search(_row_text(row))
             return m.group(1) if m else None
     return None
